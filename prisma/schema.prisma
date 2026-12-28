@@ -1,0 +1,58 @@
+// PostgreSQL-ready schema (Neon/Supabase/any Postgres).
+// The demo app runs WITHOUT a database (labelled demo data + localStorage).
+// To go live: set DATABASE_URL (see .env.example), run
+//   npm i @prisma/client && npm i -D prisma
+//   npx prisma migrate dev --name init
+// then replace lib/useLeads.ts with API routes backed by Prisma.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  APPOINTMENT
+  VISITED
+  CONVERTED
+  LOST
+}
+
+enum LeadSource {
+  WHATSAPP
+  INSTAGRAM
+  GOOGLE
+  WALK_IN
+  REFERRAL
+  WEBSITE
+}
+
+model Lead {
+  id         String     @id @default(cuid())
+  name       String
+  phone      String
+  treatment  String
+  status     LeadStatus @default(NEW)
+  source     LeadSource @default(WHATSAPP)
+  notes      String     @default("")
+  valueInr   Int        @default(0)
+  followUpAt DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([status])
+  @@index([followUpAt])
+}
+
+model MessageTemplate {
+  id    String   @id @default(cuid())
+  title String
+  body  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
